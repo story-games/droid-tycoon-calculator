@@ -1,4 +1,4 @@
-# Droid Tycoon Calculator v2.2.0
+# Droid Tycoon Calculator v2.2.1
 
 Droid fusion calculator for the Fortnite island Droid Tycoon.
 
