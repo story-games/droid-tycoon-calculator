@@ -8,6 +8,7 @@ The whole app is one file: `index.html` (HTML + CSS + vanilla JS). No build, no 
 index.html
 ├── <style>        theme variables, tabs, inputs, result box, tables, credits
 ├── <main>
+│   ├── topbar     link to the Rebirth Calculator, theme toggle
 │   ├── tabs       Standard | Scourge | Credits
 │   ├── #panel-standard
 │   ├── #panel-scourge
@@ -15,6 +16,7 @@ index.html
 └── <script>
     ├── RECIPES            shared data (single source of truth)
     ├── shared logic       normalize, countOf, recipeAccepts, highlightMask, readSlots, setResult, renderRows
+    ├── theme              dark/light toggle
     ├── tabs               show/hide panels
     ├── Standard tab       renderStandard
     └── Variant tab        TIERS, resolveVariant, explainVariant, renderScourge
@@ -52,6 +54,10 @@ Both tabs follow the same cycle on every `input`/`change` event:
 4. Re-render the table with the matches (or all recipes when nothing is selected).
 
 There is no state object; the DOM inputs are the state. Each render recomputes everything from scratch, which is trivial for 28 recipes.
+
+## Theme
+
+Dark is the default: its colors live in `:root`, and `:root[data-theme="light"]` overrides them. The toggle sets `data-theme` on `<html>` and saves the choice in `localStorage` (`theme`). A small script in `<head>` applies it before the first paint, so there is no flash. New colors must be variables defined for both themes.
 
 ## Result states (CSS classes)
 

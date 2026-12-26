@@ -1,12 +1,14 @@
-# Droid Tycoon Calculator v2.1.0
+# Droid Tycoon Calculator v2.2.0
 
 Droid fusion calculator for the Fortnite island Droid Tycoon.
 
-**Live:** https://story-games.github.io/droid-tycoon-calculator/
+**Live:** https://story-games.github.io/droid-tycoon-fusion-calculator/
 
 ## How to use
 
 Open the live link above, or open `index.html` in your browser. No build or dependencies needed.
+
+The page opens in **dark mode**. Use the button at the top to switch to light mode; the choice is saved in the browser. The other button opens the [Rebirth Calculator](https://story-games.github.io/droid-tycoon-rebirth-calcutor/).
 
 ## V1 — "Standard" tab ✅
 

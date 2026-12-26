@@ -3,21 +3,54 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Droid Tycoon Calculator v2.1.0</title>
+<title>Droid Tycoon Calculator v2.2.0</title>
+<script>
+  // Runs before first paint so a saved light theme does not flash dark.
+  try {
+    if (localStorage.getItem("theme") === "light") document.documentElement.dataset.theme = "light";
+  } catch { /* storage blocked: keep the dark default */ }
+</script>
 <style>
+  /* Dark is the default theme; light overrides it through <html data-theme="light">. */
   :root {
+    color-scheme: dark;
+    --bg: #0f1220;
+    --card: #1a1f33;
+    --field: #12162a;
+    --header: #4a5a8c;
+    --heading: #b4c0f0;
+    --accent: #2a3150;
+    --text: #e6e9f5;
+    --muted: #9aa3c4;
+    --fail-bg: #43202a;
+    --match-bg: #173a2a;
+    --hit-bg: #574a12;
+    --common: #a3aab8;
+    --rare: #60a5fa;
+    --epic: #c084fc;
+    --legendary: #fbbf24;
+    --mythic: #f87171;
+    --scourge: #7f1d1d;
+    --scourge-text: #fca5a5;
+  }
+  :root[data-theme="light"] {
+    color-scheme: light;
     --bg: #f4f5fb;
     --card: #ffffff;
-    --header: #4a5a8c;
+    --field: #ffffff;
+    --heading: #4a5a8c;
     --accent: #dfe3fa;
     --text: #1d2233;
     --muted: #6b7290;
+    --fail-bg: #fde2e2;
+    --match-bg: #dcfce7;
+    --hit-bg: #fef9c3;
     --common: #6b7280;
     --rare: #3b82f6;
     --epic: #a855f7;
     --legendary: #f59e0b;
     --mythic: #ef4444;
-    --scourge: #7f1d1d;
+    --scourge-text: #7f1d1d;
   }
   * { box-sizing: border-box; }
   body {
@@ -31,13 +64,28 @@
   .version { font-size: .9rem; font-weight: 600; color: var(--muted); }
   .subtitle { margin: 0 0 20px; color: var(--muted); font-style: italic; }
 
+  .topbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
+  .topbar a, .topbar button {
+    padding: 8px 14px;
+    border: 2px solid var(--header);
+    border-radius: 8px;
+    font: inherit;
+    font-size: .9rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .topbar a { background: var(--header); color: #fff; }
+  .topbar button { background: transparent; color: var(--heading); }
+  .topbar a:hover, .topbar button:hover { opacity: .9; }
+
   .tabs { display: flex; gap: 4px; border-bottom: 2px solid var(--header); margin-bottom: 20px; }
   .tab {
     padding: 10px 20px;
     border: none;
     border-radius: 8px 8px 0 0;
     background: var(--accent);
-    color: var(--header);
+    color: var(--heading);
     font-size: 1rem;
     font-weight: 700;
     cursor: pointer;
@@ -57,16 +105,17 @@
     box-shadow: 0 1px 3px rgba(0,0,0,.08);
   }
   .slot { display: flex; flex-direction: column; gap: 6px; }
-  label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .85rem; color: var(--header); }
+  label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .85rem; color: var(--heading); }
   input, select {
     padding: 10px 12px;
     font-size: 1rem;
     border: 2px solid var(--accent);
     border-radius: 8px;
-    background: #fff;
+    background: var(--field);
+    color: var(--text);
   }
   input { text-transform: uppercase; }
-  input:focus, select:focus { outline: none; border-color: var(--header); }
+  input:focus, select:focus { outline: none; border-color: var(--heading); }
   input.invalid { border-color: var(--mythic); }
   button.clear {
     padding: 10px 16px;
@@ -86,19 +135,19 @@
     background: var(--accent);
     text-align: center;
   }
-  .result .label { font-size: .8rem; font-weight: 700; color: var(--header); text-transform: uppercase; letter-spacing: .05em; }
+  .result .label { font-size: .8rem; font-weight: 700; color: var(--heading); text-transform: uppercase; letter-spacing: .05em; }
   .result .value { font-size: 1.8rem; font-weight: 800; margin-top: 6px; }
   .result .note { margin-top: 8px; color: var(--muted); font-size: .9rem; }
-  .result.random, .result.fail { background: #fde2e2; }
+  .result.random, .result.fail { background: var(--fail-bg); }
   .result.random .value, .result.fail .value { color: var(--mythic); }
-  .result.match { background: #dcfce7; }
+  .result.match { background: var(--match-bg); }
 
   table { width: 100%; border-collapse: collapse; background: var(--card); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
   th { background: var(--header); color: #fff; padding: 10px; font-size: .85rem; }
   #panel-scourge th { background: var(--scourge); }
   td { padding: 8px 10px; text-align: center; border-bottom: 1px solid var(--accent); font-size: .9rem; }
   td:first-child { font-weight: 700; text-align: left; }
-  td.hit { background: #fef9c3; font-weight: 700; }
+  td.hit { background: var(--hit-bg); font-weight: 700; }
   td.anchor { font-weight: 700; }
   .rarity { font-weight: 700; }
   .rarity.Common { color: var(--common); }
@@ -115,8 +164,9 @@
     box-shadow: 0 1px 3px rgba(0,0,0,.08);
     font-size: .9rem;
   }
-  .rules h2 { font-size: 1rem; color: var(--scourge); }
+  .rules h2 { font-size: 1rem; color: var(--scourge-text); }
   .rules li { margin-bottom: 6px; }
+  .rules a { color: var(--heading); }
   .rules .source { color: var(--muted); font-size: .8rem; }
 
   .credits {
@@ -125,8 +175,8 @@
     border-radius: 10px;
     box-shadow: 0 1px 3px rgba(0,0,0,.08);
   }
-  .credits h2 { font-size: 1.1rem; color: var(--header); }
-  .credits a { color: var(--header); font-weight: 600; }
+  .credits h2 { font-size: 1.1rem; color: var(--heading); }
+  .credits a { color: var(--heading); font-weight: 600; }
   .social { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
   .social a {
     display: inline-block;
@@ -147,7 +197,12 @@
 </head>
 <body>
 <main>
-  <h1>Droid Tycoon Calculator <span class="version">v2.1.0</span></h1>
+  <div class="topbar">
+    <a href="https://story-games.github.io/droid-tycoon-rebirth-calcutor/">Rebirth Calculator</a>
+    <button id="theme-toggle" type="button">Light mode</button>
+  </div>
+
+  <h1>Droid Tycoon Calculator <span class="version">v2.2.0</span></h1>
   <p class="subtitle">Enter up to 3 components to find out which droids you can fuse.</p>
 
   <nav class="tabs">
@@ -352,6 +407,19 @@
 
   document.getElementById("components").innerHTML =
     ALL_COMPONENTS.map(c => `<option value="${c}">`).join("");
+
+  // ============ Theme (dark by default) ============
+  const themeToggle = document.getElementById("theme-toggle");
+  const isLight = () => document.documentElement.dataset.theme === "light";
+  const labelThemeToggle = () => (themeToggle.textContent = isLight() ? "Dark mode" : "Light mode");
+
+  themeToggle.addEventListener("click", () => {
+    const theme = isLight() ? "dark" : "light";
+    document.documentElement.dataset.theme = theme;
+    labelThemeToggle();
+    try { localStorage.setItem("theme", theme); } catch { /* storage blocked: lasts until reload */ }
+  });
+  labelThemeToggle();
 
   // ============ Tabs ============
   document.querySelectorAll(".tab").forEach(tab => {
