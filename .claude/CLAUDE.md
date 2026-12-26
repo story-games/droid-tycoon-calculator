@@ -31,5 +31,19 @@ Todo trabalho do `backlog/` diz **em que versão sai**, e o projeto declara seus
 - Item em `done/` não precisa de versão. O que não está feito e não tem versão (nem pela épica)
   aparece como **"sem versão"** no tracker.
 - O [Story Games Tracker](https://github.com/story-games/story-games-tracker) usa a versão e os
-  marcos para mostrar quanto falta para cada marco e prever quando ele chega, pelo ritmo real
-  das últimas 8 semanas (itens entrando em `done/`), comparando com o alvo quando houver.
+  marcos para mostrar quanto falta para cada marco (só a fatia dele: as versões depois do marco
+  anterior) e o alvo de cada um. A previsão de quando um marco chega é feita **sob demanda pelo
+  Claude**, não por um ritmo fixo.
+
+## Esboços (convenção da Story Games)
+
+Para o escopo aparecer antes de ser refinado, um item pode nascer como **esboço** em
+`backlog/refining/`: título, `version:` (ou a da épica), um parágrafo de intenção e
+`## Pontos em aberto`, **sem** `## Critérios de aceitação`.
+
+- Esboços podem ser criados **em lote**; critérios, nunca: só nascem do refinamento socrático
+  (perguntas com o usuário, uma de cada vez, aguardando a resposta), e um item só vai para
+  `ready/` com critérios.
+- O [Story Games Tracker](https://github.com/story-games/story-games-tracker) reconhece como
+  esboço o item em `refining/` sem `## Critérios de aceitação`, conta os esboços de cada marco
+  ("faltam N · M ainda são esboços") e cria esboços novos pelo botão "Novo esboço".
