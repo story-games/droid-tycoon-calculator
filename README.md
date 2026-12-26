@@ -4,13 +4,13 @@ Droid fusion calculator for the Fortnite island Droid Tycoon.
 
 **Live:** https://story-games.github.io/droid-tycoon-fusion-calculator/
 
-> **Looking for a rebirth calculator?** Try the [Droid Tycoon Rebirth Calculator](https://story-games.github.io/droid-tycoon-rebirth-calcutor/).
+> **Looking for a rebirth calculator?** Try the [Droid Tycoon Rebirth Calculator](https://story-games.github.io/droid-tycoon-rebirth-calculator/).
 
 ## How to use
 
 Open the live link above, or open `index.html` in your browser. No build or dependencies needed.
 
-The page opens in **dark mode**. Use the button at the top to switch to light mode; the choice is saved in the browser. The other button opens the [Rebirth Calculator](https://story-games.github.io/droid-tycoon-rebirth-calcutor/).
+The page opens in **dark mode**. Use the button at the top to switch to light mode; the choice is saved in the browser. The other button opens the [Rebirth Calculator](https://story-games.github.io/droid-tycoon-rebirth-calculator/).
 
 ## V1 — "Standard" tab ✅
 
@@ -69,4 +69,4 @@ Fan-made tool. Not affiliated with Epic Games, Lucasfilm or Disney. Fortnite and
 
 ## Related project
 
-- [Droid Tycoon Rebirth Calculator](https://github.com/story-games/droid-tycoon-rebirth-calcutor) (repository)
+- [Droid Tycoon Rebirth Calculator](https://github.com/story-games/droid-tycoon-rebirth-calculator) (repository)
