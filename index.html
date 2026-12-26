@@ -62,9 +62,10 @@
   main { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
   h1 { margin: 0 0 4px; font-size: 1.6rem; }
   .version { font-size: .9rem; font-weight: 600; color: var(--muted); }
-  .subtitle { margin: 0 0 20px; color: var(--muted); font-style: italic; }
+  .subtitle { margin: 0; color: var(--muted); font-style: italic; }
 
-  .topbar { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-bottom: 16px; }
+  .page-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 12px 20px; margin-bottom: 20px; }
+  .topbar { display: flex; flex-wrap: wrap; gap: 10px; }
   .topbar a, .topbar button {
     padding: 8px 14px;
     border: 2px solid var(--header);
@@ -197,13 +198,16 @@
 </head>
 <body>
 <main>
-  <div class="topbar">
-    <a href="https://story-games.github.io/droid-tycoon-rebirth-calcutor/">Rebirth Calculator</a>
-    <button id="theme-toggle" type="button">Light mode</button>
-  </div>
-
-  <h1>Droid Tycoon Calculator <span class="version">v2.2.0</span></h1>
-  <p class="subtitle">Enter up to 3 components to find out which droids you can fuse.</p>
+  <header class="page-header">
+    <div>
+      <h1>Droid Tycoon Calculator <span class="version">v2.2.0</span></h1>
+      <p class="subtitle">Enter up to 3 components to find out which droids you can fuse.</p>
+    </div>
+    <div class="topbar">
+      <a href="https://story-games.github.io/droid-tycoon-rebirth-calcutor/">Rebirth Calculator</a>
+      <button id="theme-toggle" type="button">Light mode</button>
+    </div>
+  </header>
 
   <nav class="tabs">
     <button class="tab active" type="button" data-tab="standard">Standard</button>
