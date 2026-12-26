@@ -4,6 +4,8 @@ Droid fusion calculator for the Fortnite island Droid Tycoon.
 
 **Live:** https://story-games.github.io/droid-tycoon-fusion-calculator/
 
+> **Looking for a rebirth calculator?** Try the [Droid Tycoon Rebirth Calculator](https://story-games.github.io/droid-tycoon-rebirth-calcutor/).
+
 ## How to use
 
 Open the live link above, or open `index.html` in your browser. No build or dependencies needed.
@@ -64,3 +66,7 @@ Made by **hckoalla** at **Story Games**.
 - [Website](https://www.storygames.com.br/)
 
 Fan-made tool. Not affiliated with Epic Games, Lucasfilm or Disney. Fortnite and Star Wars are trademarks of their respective owners.
+
+## Related project
+
+- [Droid Tycoon Rebirth Calculator](https://github.com/story-games/droid-tycoon-rebirth-calcutor) (repository)
