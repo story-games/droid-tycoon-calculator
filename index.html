@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Droid Tycoon Fusion Calculator v2.3.0</title>
+<title>Droid Tycoon Fusion Calculator v2.4.0</title>
 <script>
   // Runs before first paint so a saved light theme does not flash dark.
   try {
@@ -140,11 +140,17 @@
     border-radius: 8px;
     box-shadow: 0 8px 24px rgba(0,0,0,.35);
   }
-  .picker-list li { min-height: 44px; padding: 6px 10px; border-radius: 6px; font-size: .8rem; }
+  .picker-list li { display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 6px 10px; border-radius: 6px; font-size: .8rem; }
   .picker-list strong { display: block; font-size: 1rem; }
   .picker-list [role="option"] { cursor: pointer; }
   .picker-list [role="option"]:hover, .picker-list [aria-selected="true"] { background: var(--accent); }
   .picker-list .none { padding: 12px 10px; color: var(--muted); }
+
+  /* Droid photo, always next to the droid's name. */
+  .photo { flex: none; width: 48px; height: 48px; object-fit: contain; border-radius: 8px; background: var(--accent); }
+  td .photo { display: block; margin: 0 auto 4px; }
+  td:first-child .photo { margin-left: 0; }
+  .result .photo { width: 96px; height: 96px; margin-top: 8px; }
 
   button.clear {
     padding: 10px 16px;
@@ -228,7 +234,7 @@
 <main>
   <header class="page-header">
     <div>
-      <h1>Droid Tycoon Calculator <span class="version">v2.3.0</span></h1>
+      <h1>Droid Tycoon Calculator <span class="version">v2.4.0</span></h1>
       <p class="subtitle">Enter up to 3 components to find out which droids you can fuse.</p>
     </div>
     <div class="topbar">
@@ -323,6 +329,8 @@
         Recipe data:
         <a href="https://docs.google.com/spreadsheets/d/1XHNAyen1vCPaDLuKN17lJYUkNHrCM-uXqtiDXD8O3Ls/edit?pli=1&gid=1#gid=1" target="_blank" rel="noopener">Star Wars Droid Tycoon - Fusion Recipes &amp; Scourge Equivalents</a>
       </p>
+
+      <p>Droid pictures come from the <a href="https://star-wars-droid-tycoon.fandom.com/wiki/Droidex" target="_blank" rel="noopener">Droid Tycoon Wiki</a> and show characters from the game. They belong to Epic Games, Lucasfilm and Disney, are used here only to identify each droid, and will be removed if the owners ask.</p>
 
       <h2>Follow Story Games</h2>
       <ul class="social">
@@ -431,6 +439,11 @@
   // The component's official name; unknown text is only cleaned up.
   const normalize = v => ALL_COMPONENTS.find(c => searchKey(c) === searchKey(v)) || v.trim().toUpperCase().replace(/\s+/g, " ");
 
+  // Every droid has a photo named after it: "B1 HEAVY" → images/droids/b1-heavy.webp
+  // The name is always written next to the photo, so screen readers skip the photo.
+  const photo = name =>
+    `<img class="photo" src="images/droids/${name.toLowerCase().replaceAll(" ", "-")}.webp" alt="" width="48" height="48" loading="lazy">`;
+
   const countOf = list => list.reduce((acc, c) => (acc[c] = (acc[c] || 0) + 1, acc), {});
 
   // Quantity matters: ARG + ARG only matches recipes with 2x ARG.
@@ -458,10 +471,12 @@
     return values;
   };
 
-  const setResult = (el, { kind = "", label, value, note = "" }) => {
+  const setResult = (el, { kind = "", label, value, note = "", droid = "" }) => {
     el.className = `result ${kind}`.trim();
     el.querySelector(".label").textContent = label;
     el.querySelector(".value").textContent = value;
+    el.querySelector(".photo")?.remove();
+    if (droid) el.querySelector(".label").insertAdjacentHTML("afterend", photo(droid));
     const noteEl = el.querySelector(".note");
     if (noteEl) noteEl.textContent = note;
   };
@@ -470,10 +485,10 @@
     tbody.innerHTML = recipes.map(r => {
       const mask = highlightMask(r, selected);
       const cells = r.components
-        .map((c, i) => `<td class="${[mask[i] && "hit", i === 0 && cellLabel && "anchor"].filter(Boolean).join(" ")}">${cellLabel ? cellLabel(c, i) : c}</td>`)
+        .map((c, i) => `<td class="${[mask[i] && "hit", i === 0 && cellLabel && "anchor"].filter(Boolean).join(" ")}">${photo(c)}${cellLabel ? cellLabel(c, i) : c}</td>`)
         .join("");
       return `<tr>
-        <td>${cellLabel ? "Scourge " : ""}${r.name}</td>
+        <td>${photo(r.name)}${cellLabel ? "Scourge " : ""}${r.name}</td>
         <td class="rarity ${r.rarity}">${r.rarity}</td>
         <td>${r.type}</td>
         ${cells}
@@ -528,7 +543,7 @@
     const open = () => {
       const wasClosed = list.hidden;
       list.innerHTML = searchDroids(names, input.value).map((name, i) =>
-        `<li role="option" id="${list.id}-${i}" data-name="${name}"><strong>${name}</strong>${infoTag(name)}</li>`
+        `<li role="option" id="${list.id}-${i}" data-name="${name}">${photo(name)}<div><strong>${name}</strong>${infoTag(name)}</div></li>`
       ).join("") || `<li class="none" role="presentation">No droids found.</li>`;
       list.hidden = false;
       list.scrollTop = 0;
@@ -610,7 +625,7 @@
       setResult(stdResult, { kind: "random", label: "Combination not found", value: "RANDOM" });
     } else if (selected.length === 3) {
       const d = matches[0];
-      setResult(stdResult, { kind: "match", label: "Fusion result", value: `${d.name} — ${d.rarity} ${d.type}` });
+      setResult(stdResult, { kind: "match", label: "Fusion result", value: `${d.name} — ${d.rarity} ${d.type}`, droid: d.name });
     } else {
       setResult(stdResult, { label: "Possible droids", value: `${matches.length} recipe${matches.length > 1 ? "s" : ""}` });
     }
@@ -699,7 +714,7 @@
       setResult(scResult, { label: "Possible droids", value: `${matches.length} recipe${matches.length > 1 ? "s" : ""}` });
     } else if (tiers.some(t => !t)) {
       const d = matches[0];
-      setResult(scResult, { label: `Droid: ${d.name}`, value: "Choose each slot's variant", note: "The lowest variant decides the result." });
+      setResult(scResult, { label: `Droid: ${d.name}`, value: "Choose each slot's variant", note: "The lowest variant decides the result.", droid: d.name });
     } else {
       const d = matches[0];
       const tierResult = explainVariant(tiers);
@@ -708,6 +723,7 @@
         label: `${d.name} — ${d.rarity} ${d.type}`,
         value: tierResult.value,
         note: tierResult.note,
+        droid: d.name,
       });
     }
 
