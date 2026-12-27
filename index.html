@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Droid Tycoon Fusion Calculator v2.5.0</title>
+<title>Droid Tycoon Fusion Calculator v2.5.1</title>
 <script>
   // Runs before first paint so a saved light theme does not flash dark.
   try {
@@ -191,6 +191,30 @@
   td:first-child { font-weight: 700; text-align: left; }
   td.hit { background: var(--hit-bg); font-weight: 700; }
   td.anchor { font-weight: 700; }
+  /* Variant tags: same look as the rebirth calculator. */
+  .variant {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(0,0,0,.15);
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .variant.Base { background: #e5e7eb; color: #1f2937; }
+  .variant.Gold { background: #fde047; color: #422006; }
+  .variant.Diamond { background: #a5e8ff; color: #083344; }
+  .variant.Rainbow { background: linear-gradient(90deg, #fecaca, #fef08a, #bbf7d0, #bfdbfe, #e9d5ff); color: #1f2937; }
+  .variant.Beskar { background: #9ca3af; color: #111827; }
+  .variant.Galactic { background: #5b21b6; color: #fff; }
+  .variant.Stellar { background: #c2410c; color: #fff; }
+  .variant.Kyber { background: #f8fafc; color: #0f172a; border: 2px solid #64748b; }
+  .variant.Scourge { background: #7f1d1d; color: #fff; }
+  .tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; }
+  td:first-child .tags { justify-content: flex-start; }
+  .result .value .variant { padding: 4px 18px; font-size: 1.4rem; }
+  .result .value .info { display: block; margin-top: 2px; color: var(--text); font-size: 1rem; font-weight: 400; }
+
   .rarity { font-weight: 700; }
   .rarity.Common { color: var(--common); }
   .rarity.Rare { color: var(--rare); }
@@ -249,7 +273,7 @@
 <main>
   <header class="page-header">
     <div>
-      <h1>Droid Tycoon Calculator <span class="version">v2.5.0</span></h1>
+      <h1>Droid Tycoon Calculator <span class="version">v2.5.1</span></h1>
       <p class="subtitle">Enter up to 3 components to find out which droids you can fuse.</p>
     </div>
     <div class="topbar">
@@ -326,10 +350,10 @@
     <section class="rules">
       <h2>Rules</h2>
       <ul>
-        <li><strong>The lowest variant wins.</strong> Order, low to high: Default, Gold, Diamond, Rainbow, Beskar, Galactic, Stellar = Scourge, Kyber.</li>
-        <li><strong>Scourge ranks with Stellar</strong>, below Kyber. On a tie, the <strong>leftmost slot</strong> wins.</li>
-        <li><strong>Cheapest Scourge: 1 Scourge + 2 Kyber</strong>, in any order. With Stellar filler, the Scourge must be to the left of the Stellars.</li>
-        <li>Any variant below Stellar (Default to Galactic) takes over the result.</li>
+        <li><strong>The lowest variant wins.</strong> Order, low to high: <span class="variant Base">Base</span> <span class="variant Gold">Gold</span> <span class="variant Diamond">Diamond</span> <span class="variant Rainbow">Rainbow</span> <span class="variant Beskar">Beskar</span> <span class="variant Galactic">Galactic</span> <span class="variant Stellar">Stellar</span> = <span class="variant Scourge">Scourge</span> <span class="variant Kyber">Kyber</span></li>
+        <li><span class="variant Scourge">Scourge</span> <strong>ranks with</strong> <span class="variant Stellar">Stellar</span>, below <span class="variant Kyber">Kyber</span>. On a tie, the <strong>leftmost slot</strong> wins.</li>
+        <li><strong>Cheapest way:</strong> 1 <span class="variant Scourge">Scourge</span> + 2 <span class="variant Kyber">Kyber</span>, in any order. With <span class="variant Stellar">Stellar</span> filler, the <span class="variant Scourge">Scourge</span> must be to the left.</li>
+        <li>Any variant below <span class="variant Stellar">Stellar</span> (<span class="variant Base">Base</span> to <span class="variant Galactic">Galactic</span>) takes over the result.</li>
       </ul>
       <p class="source">Source: <a href="https://droidex.dubtrackr.win/guides/droid-fusion/" target="_blank" rel="noopener">Droidex fusion guide</a> (fan resource, v1.40.0). Not validated in-game by us.</p>
     </section>
@@ -470,6 +494,9 @@
 
   const zoomPhoto = name => `<button class="zoom" type="button" data-zoom="${name}" aria-label="Enlarge the photo of ${name}">${photo(name)}</button>`;
 
+  const variantTag = v => `<span class="variant ${v}">${v}</span>`;
+  const tagRow = variants => `<div class="tags">${variants.map(variantTag).join("")}</div>`;
+
   const countOf = list => list.reduce((acc, c) => (acc[c] = (acc[c] || 0) + 1, acc), {});
 
   // Quantity matters: ARG + ARG only matches recipes with 2x ARG.
@@ -497,24 +524,26 @@
     return values;
   };
 
+  // Texts may hold our own tags, never what the player typed.
   const setResult = (el, { kind = "", label, value, note = "", droid = "" }) => {
     el.className = `result ${kind}`.trim();
-    el.querySelector(".label").textContent = label;
-    el.querySelector(".value").textContent = value;
+    el.querySelector(".label").innerHTML = label;
+    el.querySelector(".value").innerHTML = value;
     el.querySelector(".zoom")?.remove();
     if (droid) el.querySelector(".label").insertAdjacentHTML("afterend", zoomPhoto(droid));
     const noteEl = el.querySelector(".note");
-    if (noteEl) noteEl.textContent = note;
+    if (noteEl) noteEl.innerHTML = note;
   };
 
-  const renderRows = (tbody, recipes, selected, cellLabel) => {
+  // slotVariants: the variants to show in each slot (Variant tab only).
+  const renderRows = (tbody, recipes, selected, slotVariants) => {
     tbody.innerHTML = recipes.map(r => {
       const mask = highlightMask(r, selected);
       const cells = r.components
-        .map((c, i) => `<td class="${[mask[i] && "hit", i === 0 && cellLabel && "anchor"].filter(Boolean).join(" ")}">${zoomPhoto(c)}${cellLabel ? cellLabel(c, i) : c}</td>`)
+        .map((c, i) => `<td class="${[mask[i] && "hit", i === 0 && slotVariants && "anchor"].filter(Boolean).join(" ")}">${zoomPhoto(c)}${c}${slotVariants ? tagRow(slotVariants[i]) : ""}</td>`)
         .join("");
       return `<tr>
-        <td>${zoomPhoto(r.name)}${cellLabel ? "Scourge " : ""}${r.name}</td>
+        <td>${zoomPhoto(r.name)}<div>${r.name}${slotVariants ? tagRow(slotVariants[0]) : ""}</div></td>
         <td class="rarity ${r.rarity}">${r.rarity}</td>
         <td>${r.type}</td>
         ${cells}
@@ -668,7 +697,7 @@
       setResult(stdResult, { kind: "random", label: "Combination not found", value: "RANDOM" });
     } else if (selected.length === 3) {
       const d = matches[0];
-      setResult(stdResult, { kind: "match", label: "Fusion result", value: `${d.name} — ${d.rarity} ${d.type}`, droid: d.name });
+      setResult(stdResult, { kind: "match", label: "Fusion result", value: `${d.name}<span class="info">${infoTag(d.name)}</span>`, droid: d.name });
     } else {
       setResult(stdResult, { label: "Possible droids", value: `${matches.length} recipe${matches.length > 1 ? "s" : ""}` });
     }
@@ -695,7 +724,7 @@
     { id: "RAINBOW",  label: "Rainbow",  weight: 3 },
     { id: "DIAMOND",  label: "Diamond",  weight: 2 },
     { id: "GOLD",     label: "Gold",     weight: 1 },
-    { id: "DEFAULT",  label: "Default",  weight: 0 },
+    { id: "BASE",     label: "Base",     weight: 0 },
   ];
   const tierOf = id => TIERS.find(t => t.id === id);
 
@@ -708,26 +737,28 @@
   const explainVariant = tiers => {
     const slot = resolveVariant(tiers);
     const output = tiers[slot];
-    const label = tierOf(output).label;
+    const label = variantTag(tierOf(output).label);
+    const scourge = variantTag("Scourge");
+    const kyber = variantTag("Kyber");
     const scourgeCount = tiers.filter(t => t === "SCOURGE").length;
     const tiedWith = tiers.filter((t, i) => i !== slot && t !== output && tierOf(t).weight === tierOf(output).weight);
-    const tieNote = tiedWith.length ? `${label} ties with ${tierOf(tiedWith[0]).label}; Slot ${slot + 1} is further left, so it wins. ` : "";
+    const tieNote = tiedWith.length ? `${label} ties with ${variantTag(tierOf(tiedWith[0]).label)}; Slot ${slot + 1} is further left, so it wins. ` : "";
 
     if (output === "SCOURGE") {
       const cost = scourgeCount === 1
-        ? "Ideal: uses only 1 Scourge."
-        : `Works, but uses ${scourgeCount} Scourge — 1 Scourge + 2 Kyber is enough.`;
-      return { kind: "match", value: "SCOURGE", note: tieNote + cost };
+        ? `Ideal: uses only 1 ${scourge}.`
+        : `Works, but uses ${scourgeCount} ${scourge}: 1 ${scourge} + 2 ${kyber} is enough.`;
+      return { kind: "match", value: scourge, note: tieNote + cost };
     }
 
     if (scourgeCount > 0) {
       const reason = tierOf(output).weight < tierOf("SCOURGE").weight
-        ? `${label} (Slot ${slot + 1}) is lower than Scourge and sets the result. Use Kyber as filler.`
-        : `${tieNote}Move the Scourge to the left of the Stellar, or use Kyber as filler.`;
-      return { kind: "fail", value: label.toUpperCase(), note: `Scourge lost. ${reason}` };
+        ? `${label} (Slot ${slot + 1}) is lower than ${scourge} and sets the result. Use ${kyber} as filler.`
+        : `${tieNote}Move the ${scourge} to the left of the ${variantTag("Stellar")}, or use ${kyber} as filler.`;
+      return { kind: "fail", value: label, note: `${scourge} lost. ${reason}` };
     }
 
-    return { kind: "match", value: label.toUpperCase(), note: tieNote + `Lowest variant: ${label} (Slot ${slot + 1}).` };
+    return { kind: "match", value: label, note: tieNote + `Lowest variant: ${label} (Slot ${slot + 1}).` };
   };
 
   const scInputs = [...document.querySelectorAll("[data-sc-slot]")];
@@ -741,7 +772,7 @@
   });
 
   // Cheapest Scourge layout: one Scourge on the left, Kyber/Stellar filler on the right.
-  const scourgeCellLabel = (component, index) => index === 0 ? `Scourge ${component}` : `Kyber/Stellar ${component}`;
+  const CHEAPEST_SCOURGE = [["Scourge"], ["Kyber", "Stellar"], ["Kyber", "Stellar"]];
 
   const renderScourge = () => {
     const values = readSlots(scInputs);
@@ -763,14 +794,14 @@
       const tierResult = explainVariant(tiers);
       setResult(scResult, {
         kind: tierResult.kind,
-        label: `${d.name} — ${d.rarity} ${d.type}`,
+        label: `${d.name} · ${infoTag(d.name)}`,
         value: tierResult.value,
         note: tierResult.note,
         droid: d.name,
       });
     }
 
-    renderRows(scRows, selected.length === 0 ? RECIPES : matches, selected, scourgeCellLabel);
+    renderRows(scRows, selected.length === 0 ? RECIPES : matches, selected, CHEAPEST_SCOURGE);
   };
 
   scInputs.forEach(i => i.addEventListener("input", renderScourge));
