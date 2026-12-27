@@ -23,7 +23,7 @@ Variants, low to high, with the weight used in code:
 
 | Variant | Weight |
 |---|---|
-| Default | 0 |
+| Base (called Default in the Droidex guide) | 0 |
 | Gold | 1 |
 | Diamond | 2 |
 | Rainbow | 3 |

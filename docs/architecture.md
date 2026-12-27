@@ -54,7 +54,8 @@ Both tabs use the same recipes; the Variant tab only adds the variant of each sl
 | `highlightMask(recipe, selected)` | Which recipe cells to highlight. Each selected component consumes one matching cell, so `ARG` highlights only one of two `ARG` cells. |
 | `readSlots(inputs)` | Read and normalize inputs; mark unknown components as `invalid` (red border). |
 | `setResult(el, …)` | Fill the result box (label, value, note, photo of the droid) and set its color class. |
-| `renderRows(tbody, recipes, selected, cellLabel?)` | Render the recipe table. `cellLabel` is an optional formatter the Variant tab uses to show the cheapest Scourge layout. |
+| `renderRows(tbody, recipes, selected, slotVariants?)` | Render the recipe table. `slotVariants` is the optional list of variants of each slot, which the Variant tab uses to show the cheapest Scourge layout. |
+| `variantTag(v)` | A variant as a colored tag. Same colors as the Rebirth Calculator; keep both in step. |
 
 ## Rendering flow
 

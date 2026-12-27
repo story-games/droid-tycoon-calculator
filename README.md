@@ -1,4 +1,4 @@
-# Droid Tycoon Calculator v2.5.0
+# Droid Tycoon Calculator v2.5.1
 
 Droid fusion calculator for the Fortnite island Droid Tycoon.
 
@@ -33,7 +33,7 @@ The droid is decided by the components (same as V1). The variant follows one rul
 
 > The output takes the **lowest** input variant. On a **tie**, the **leftmost** slot wins.
 
-Low to high: Default, Gold, Diamond, Rainbow, Beskar, Galactic, **Stellar = Scourge**, Kyber.
+Low to high: Base, Gold, Diamond, Rainbow, Beskar, Galactic, **Stellar = Scourge**, Kyber.
 
 Because Scourge ranks with Stellar (below Kyber):
 
