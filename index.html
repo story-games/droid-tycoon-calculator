@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Droid Tycoon Fusion Calculator v2.2.1</title>
+<title>Droid Tycoon Fusion Calculator v2.3.0</title>
 <script>
   // Runs before first paint so a saved light theme does not flash dark.
   try {
@@ -53,6 +53,7 @@
     --scourge-text: #7f1d1d;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -93,7 +94,6 @@
   }
   .tab.active { background: var(--header); color: #fff; }
   .tab[data-tab="scourge"].active { background: var(--scourge); }
-  .panel[hidden] { display: none; }
 
   .inputs {
     display: grid;
@@ -118,6 +118,34 @@
   input { text-transform: uppercase; }
   input:focus, select:focus { outline: none; border-color: var(--heading); }
   input.invalid { border-color: var(--mythic); }
+  .inputs input, .inputs select { width: 100%; }
+
+  /* Droid picker: a field with its own list, because browsers draw <datalist> differently on phones.
+     Same component as the rebirth calculator. */
+  .picker { position: relative; min-width: 0; scroll-margin-top: 8px; }
+  .picker-list {
+    position: absolute;
+    z-index: 10;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    max-height: 280px;
+    margin: 0;
+    padding: 4px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    list-style: none;
+    background: var(--field);
+    border: 2px solid var(--header);
+    border-radius: 8px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.35);
+  }
+  .picker-list li { min-height: 44px; padding: 6px 10px; border-radius: 6px; font-size: .8rem; }
+  .picker-list strong { display: block; font-size: 1rem; }
+  .picker-list [role="option"] { cursor: pointer; }
+  .picker-list [role="option"]:hover, .picker-list [aria-selected="true"] { background: var(--accent); }
+  .picker-list .none { padding: 12px 10px; color: var(--muted); }
+
   button.clear {
     padding: 10px 16px;
     font-size: 1rem;
@@ -200,7 +228,7 @@
 <main>
   <header class="page-header">
     <div>
-      <h1>Droid Tycoon Calculator <span class="version">v2.2.1</span></h1>
+      <h1>Droid Tycoon Calculator <span class="version">v2.3.0</span></h1>
       <p class="subtitle">Enter up to 3 components to find out which droids you can fuse.</p>
     </div>
     <div class="topbar">
@@ -215,14 +243,12 @@
     <button class="tab" type="button" data-tab="credits">Credits</button>
   </nav>
 
-  <datalist id="components"></datalist>
-
   <!-- ===================== STANDARD (V1) ===================== -->
   <section class="panel" id="panel-standard">
     <section class="inputs">
-      <label>Component 1 <input data-std-slot list="components" autocomplete="off" placeholder="e.g. ARG"></label>
-      <label>Component 2 <input data-std-slot list="components" autocomplete="off"></label>
-      <label>Component 3 <input data-std-slot list="components" autocomplete="off"></label>
+      <label>Component 1 <input data-std-slot type="search" autocomplete="off" placeholder="e.g. ARG"></label>
+      <label>Component 2 <input data-std-slot type="search" autocomplete="off"></label>
+      <label>Component 3 <input data-std-slot type="search" autocomplete="off"></label>
       <button class="clear" id="std-clear" type="button">Clear</button>
     </section>
 
@@ -246,15 +272,15 @@
   <section class="panel" id="panel-scourge" hidden>
     <section class="inputs">
       <div class="slot">
-        <label>Slot 1 <input data-sc-slot list="components" autocomplete="off" placeholder="e.g. ARG"></label>
+        <label>Slot 1 <input data-sc-slot type="search" autocomplete="off" placeholder="e.g. ARG"></label>
         <select data-sc-tier aria-label="Slot tier 1"></select>
       </div>
       <div class="slot">
-        <label>Slot 2 <input data-sc-slot list="components" autocomplete="off"></label>
+        <label>Slot 2 <input data-sc-slot type="search" autocomplete="off"></label>
         <select data-sc-tier aria-label="Slot tier 2"></select>
       </div>
       <div class="slot">
-        <label>Slot 3 <input data-sc-slot list="components" autocomplete="off"></label>
+        <label>Slot 3 <input data-sc-slot type="search" autocomplete="off"></label>
         <select data-sc-tier aria-label="Slot tier 3"></select>
       </div>
       <button class="clear" id="sc-clear" type="button">Clear</button>
@@ -354,10 +380,56 @@
     { name: "KL-NK",    rarity: "Mythic",    type: "Protocol",  components: ["PZ", "PZ", "RIC"] },
   ];
 
+  // Rarity and type of each component, shown in the droid picker.
+  const COMPONENT_INFO = {
+    "B1 BATTLE": { rarity: "Common", type: "Battle" },
+    "CB": { rarity: "Common", type: "Astromech" },
+    "GONK": { rarity: "Common", type: "Worker" },
+    "ID10": { rarity: "Common", type: "Battle" },
+    "IMPERIAL PROBE": { rarity: "Common", type: "Battle" },
+    "MOUSE": { rarity: "Common", type: "Worker" },
+    "PIT": { rarity: "Common", type: "Worker" },
+    "R5": { rarity: "Common", type: "Astromech" },
+    "2BB": { rarity: "Rare", type: "Astromech" },
+    "A-LT": { rarity: "Rare", type: "Astromech" },
+    "ARG": { rarity: "Rare", type: "Worker" },
+    "B-U4D": { rarity: "Rare", type: "Worker" },
+    "BDX EXPLORER": { rarity: "Rare", type: "Worker" },
+    "R9": { rarity: "Rare", type: "Astromech" },
+    "SENATE HOVERCAM": { rarity: "Rare", type: "Worker" },
+    "B1 HEAVY": { rarity: "Epic", type: "Battle" },
+    "B2 HEAVY": { rarity: "Epic", type: "Battle" },
+    "B2 SUPER": { rarity: "Epic", type: "Battle" },
+    "BB": { rarity: "Epic", type: "Astromech" },
+    "EGL": { rarity: "Epic", type: "Worker" },
+    "GROUNDMECH": { rarity: "Epic", type: "Worker" },
+    "GUNRUNNER": { rarity: "Epic", type: "Worker" },
+    "KT": { rarity: "Epic", type: "Worker" },
+    "MPH": { rarity: "Epic", type: "Astromech" },
+    "R2": { rarity: "Epic", type: "Astromech" },
+    "R6": { rarity: "Epic", type: "Astromech" },
+    "B2-RP": { rarity: "Legendary", type: "Battle" },
+    "BB9": { rarity: "Legendary", type: "Astromech" },
+    "JO9-4MN": { rarity: "Legendary", type: "Worker" },
+    "PZ": { rarity: "Legendary", type: "Protocol" },
+    "R7": { rarity: "Legendary", type: "Astromech" },
+    "ECG": { rarity: "Mythic", type: "Astromech" },
+    "IG": { rarity: "Mythic", type: "Battle" },
+    "KX": { rarity: "Mythic", type: "Battle" },
+    "LOADLIFTER": { rarity: "Mythic", type: "Worker" },
+    "RIC": { rarity: "Mythic", type: "Worker" },
+    "RIC-1200": { rarity: "Mythic", type: "Worker" },
+    "SNOW MOUSE": { rarity: "Mythic", type: "Worker" },
+  };
+
   const ALL_COMPONENTS = [...new Set(RECIPES.flatMap(r => r.components))].sort();
 
   // ============ Shared matching logic (species — slot order does NOT matter) ============
-  const normalize = v => v.trim().toUpperCase().replace(/\s+/g, " ");
+  // Ignores case, spaces and hyphens, so "balcore" finds BAL-CORE.
+  const searchKey = text => text.toUpperCase().replace(/[^A-Z0-9]/g, "");
+
+  // The component's official name; unknown text is only cleaned up.
+  const normalize = v => ALL_COMPONENTS.find(c => searchKey(c) === searchKey(v)) || v.trim().toUpperCase().replace(/\s+/g, " ");
 
   const countOf = list => list.reduce((acc, c) => (acc[c] = (acc[c] || 0) + 1, acc), {});
 
@@ -409,8 +481,98 @@
     }).join("");
   };
 
-  document.getElementById("components").innerHTML =
-    ALL_COMPONENTS.map(c => `<option value="${c}">`).join("");
+  // ============ Droid picker ============
+  // Names containing the text; the ones starting with it come first.
+  const searchDroids = (names, text) => {
+    const key = searchKey(text);
+    const found = names.filter(n => searchKey(n).includes(key)).sort((a, b) => a.localeCompare(b));
+    const starts = n => searchKey(n).startsWith(key);
+    return [...found.filter(starts), ...found.filter(n => !starts(n))];
+  };
+
+  const infoTag = name => {
+    const { rarity, type } = COMPONENT_INFO[name];
+    return `<span class="rarity ${rarity}">${rarity}</span> · ${type}`;
+  };
+
+  // Follows the ARIA combobox pattern: focus stays in the field, arrows move through the list.
+  const addPicker = (input, names, id) => {
+    const box = document.createElement("div");
+    const list = document.createElement("ul");
+    const label = input.closest("label");
+    box.className = "picker";
+    label.replaceWith(box);
+    box.append(label, list); // outside the label, or a tap on an option would also click the field
+    list.className = "picker-list";
+    list.id = id;
+    list.hidden = true;
+    list.setAttribute("role", "listbox");
+    list.setAttribute("aria-label", "Droids");
+    const attributes = { role: "combobox", "aria-autocomplete": "list", "aria-expanded": "false", "aria-controls": list.id };
+    Object.entries(attributes).forEach(([key, value]) => input.setAttribute(key, value));
+
+    let active = -1;
+    const options = () => [...list.querySelectorAll("[role=option]")];
+    const setActive = index => {
+      active = index;
+      options().forEach((option, i) => option.setAttribute("aria-selected", i === index));
+      if (index < 0) { input.removeAttribute("aria-activedescendant"); return; }
+      input.setAttribute("aria-activedescendant", options()[index].id);
+      options()[index].scrollIntoView({ block: "nearest" });
+    };
+    const close = () => {
+      list.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      setActive(-1);
+    };
+    const open = () => {
+      const wasClosed = list.hidden;
+      list.innerHTML = searchDroids(names, input.value).map((name, i) =>
+        `<li role="option" id="${list.id}-${i}" data-name="${name}"><strong>${name}</strong>${infoTag(name)}</li>`
+      ).join("") || `<li class="none" role="presentation">No droids found.</li>`;
+      list.hidden = false;
+      list.scrollTop = 0;
+      input.setAttribute("aria-expanded", "true");
+      setActive(-1);
+      // On phones, leave room for the list above the keyboard.
+      if (wasClosed && matchMedia("(max-width: 640px)").matches) box.scrollIntoView({ block: "start" });
+    };
+    const pick = option => {
+      input.value = option.dataset.name;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      close();
+    };
+
+    input.addEventListener("input", open);
+    input.addEventListener("click", open);
+    input.addEventListener("blur", close);
+    input.addEventListener("keydown", event => {
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        event.preventDefault();
+        if (list.hidden) open();
+        const count = options().length;
+        if (!count) return;
+        const down = event.key === "ArrowDown";
+        setActive(active < 0 ? (down ? 0 : count - 1) : (active + (down ? 1 : count - 1)) % count);
+      } else if (event.key === "Enter" && active >= 0) {
+        event.preventDefault();
+        pick(options()[active]);
+      } else if (event.key === "Escape" && !list.hidden) {
+        event.preventDefault();
+        close();
+      }
+    });
+    list.addEventListener("mousedown", event => event.preventDefault()); // keeps the field focused until the click
+    list.addEventListener("click", event => {
+      const option = event.target.closest("[role=option]");
+      if (!option) return;
+      pick(option);
+      input.blur(); // hides the phone keyboard
+    });
+  };
+
+  document.querySelectorAll("[data-std-slot], [data-sc-slot]").forEach((input, i) =>
+    addPicker(input, ALL_COMPONENTS, `picker-${i + 1}`));
 
   // ============ Theme (dark by default) ============
   const themeToggle = document.getElementById("theme-toggle");
