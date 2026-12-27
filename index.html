@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Droid Tycoon Fusion Calculator v2.4.1</title>
+<title>Droid Tycoon Fusion Calculator v2.5.0</title>
 <script>
   // Runs before first paint so a saved light theme does not flash dark.
   try {
@@ -148,9 +148,16 @@
 
   /* Droid photo, always next to the droid's name. */
   .photo { flex: none; width: 48px; height: 48px; object-fit: contain; border-radius: 8px; background: var(--accent); }
-  td .photo { display: block; margin: 0 auto 4px; }
-  td:first-child .photo { margin-left: 0; }
-  .result .photo { width: 96px; height: 96px; margin-top: 8px; }
+  .zoom { flex: none; padding: 0; border: none; border-radius: 8px; background: none; line-height: 0; cursor: zoom-in; }
+  .viewer { width: min(92vw, 440px); padding: 16px; border: 2px solid var(--header); border-radius: 12px; background: var(--card); color: var(--text); text-align: center; }
+  .viewer::backdrop { background: rgba(0,0,0,.7); }
+  .viewer img { display: block; width: 100%; height: auto; max-height: 65vh; aspect-ratio: 1; object-fit: contain; border-radius: 8px; background: var(--accent); }
+  .viewer h2 { margin: 12px 0 2px; font-size: 1.3rem; }
+  .viewer p { margin: 0 0 14px; }
+  td .zoom { display: block; margin: 0 auto 4px; }
+  td:first-child .zoom { margin-left: 0; }
+  .result .zoom { margin-top: 8px; }
+  .result .photo { width: 96px; height: 96px; }
 
   button.clear {
     padding: 10px 16px;
@@ -233,7 +240,7 @@
     tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--accent); }
     td { padding: 8px 6px; border-bottom: none; overflow-wrap: anywhere; }
     td:first-child { grid-column: span 2; display: flex; align-items: center; gap: 10px; padding-left: 12px; }
-    td:first-child .photo { margin: 0; }
+    td:first-child .zoom { margin: 0; }
     td.rarity { align-self: center; }
   }
 </style>
@@ -242,7 +249,7 @@
 <main>
   <header class="page-header">
     <div>
-      <h1>Droid Tycoon Calculator <span class="version">v2.4.1</span></h1>
+      <h1>Droid Tycoon Calculator <span class="version">v2.5.0</span></h1>
       <p class="subtitle">Enter up to 3 components to find out which droids you can fuse.</p>
     </div>
     <div class="topbar">
@@ -353,6 +360,13 @@
       <p class="disclaimer">Fan-made tool. Not affiliated with Epic Games, Lucasfilm or Disney. Fortnite and Star Wars are trademarks of their respective owners.</p>
     </section>
   </section>
+  <!-- Enlarged droid photo -->
+  <dialog class="viewer" id="viewer" aria-labelledby="viewer-name">
+    <img id="viewer-photo" alt="" width="512" height="512">
+    <h2 id="viewer-name"></h2>
+    <p id="viewer-info"></p>
+    <button class="clear" type="button">Close</button>
+  </dialog>
 </main>
 
 <script>
@@ -448,9 +462,13 @@
   const normalize = v => ALL_COMPONENTS.find(c => searchKey(c) === searchKey(v)) || v.trim().toUpperCase().replace(/\s+/g, " ");
 
   // Every droid has a photo named after it: "B1 HEAVY" → images/droids/b1-heavy.webp
+  const photoOf = (name, folder = "droids") => `images/${folder}/${name.toLowerCase().replaceAll(" ", "-")}.webp`;
+
   // The name is always written next to the photo, so screen readers skip the photo.
   const photo = name =>
-    `<img class="photo" src="images/droids/${name.toLowerCase().replaceAll(" ", "-")}.webp" alt="" width="48" height="48" loading="lazy">`;
+    `<img class="photo" src="${photoOf(name)}" alt="" width="48" height="48" loading="lazy">`;
+
+  const zoomPhoto = name => `<button class="zoom" type="button" data-zoom="${name}" aria-label="Enlarge the photo of ${name}">${photo(name)}</button>`;
 
   const countOf = list => list.reduce((acc, c) => (acc[c] = (acc[c] || 0) + 1, acc), {});
 
@@ -483,8 +501,8 @@
     el.className = `result ${kind}`.trim();
     el.querySelector(".label").textContent = label;
     el.querySelector(".value").textContent = value;
-    el.querySelector(".photo")?.remove();
-    if (droid) el.querySelector(".label").insertAdjacentHTML("afterend", photo(droid));
+    el.querySelector(".zoom")?.remove();
+    if (droid) el.querySelector(".label").insertAdjacentHTML("afterend", zoomPhoto(droid));
     const noteEl = el.querySelector(".note");
     if (noteEl) noteEl.textContent = note;
   };
@@ -493,10 +511,10 @@
     tbody.innerHTML = recipes.map(r => {
       const mask = highlightMask(r, selected);
       const cells = r.components
-        .map((c, i) => `<td class="${[mask[i] && "hit", i === 0 && cellLabel && "anchor"].filter(Boolean).join(" ")}">${photo(c)}${cellLabel ? cellLabel(c, i) : c}</td>`)
+        .map((c, i) => `<td class="${[mask[i] && "hit", i === 0 && cellLabel && "anchor"].filter(Boolean).join(" ")}">${zoomPhoto(c)}${cellLabel ? cellLabel(c, i) : c}</td>`)
         .join("");
       return `<tr>
-        <td>${photo(r.name)}${cellLabel ? "Scourge " : ""}${r.name}</td>
+        <td>${zoomPhoto(r.name)}${cellLabel ? "Scourge " : ""}${r.name}</td>
         <td class="rarity ${r.rarity}">${r.rarity}</td>
         <td>${r.type}</td>
         ${cells}
@@ -514,7 +532,7 @@
   };
 
   const infoTag = name => {
-    const { rarity, type } = COMPONENT_INFO[name];
+    const { rarity, type } = COMPONENT_INFO[name] || RECIPES.find(r => r.name === name);
     return `<span class="rarity ${rarity}">${rarity}</span> · ${type}`;
   };
 
@@ -596,6 +614,23 @@
 
   document.querySelectorAll("[data-std-slot], [data-sc-slot]").forEach((input, i) =>
     addPicker(input, ALL_COMPONENTS, `picker-${i + 1}`));
+
+  // ============ Photo viewer ============
+  // Shows the small photo at once and swaps it when the large one arrives.
+  const byId = id => document.getElementById(id);
+  document.addEventListener("click", event => {
+    const name = event.target.closest("[data-zoom]")?.dataset.zoom;
+    if (!name) return;
+    const image = byId("viewer-photo");
+    image.src = photoOf(name);
+    byId("viewer-name").textContent = name;
+    byId("viewer-info").innerHTML = infoTag(name);
+    byId("viewer").showModal();
+    const large = new Image();
+    large.onload = () => { if (byId("viewer-name").textContent === name) image.src = large.src; };
+    large.src = photoOf(name, "droids-large");
+  });
+  byId("viewer").addEventListener("click", () => byId("viewer").close()); // the photo, the button or outside
 
   // ============ Theme (dark by default) ============
   const themeToggle = document.getElementById("theme-toggle");

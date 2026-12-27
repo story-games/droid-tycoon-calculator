@@ -41,7 +41,7 @@ Both tabs use the same recipes; the Variant tab only adds the variant of each sl
 
 ## Droid photos
 
-`photo(name)` returns the `<img>` of a droid. The file name is the droid name in lowercase, with hyphens instead of spaces: B1 HEAVY is `images/droids/b1-heavy.webp` (128×128). The same files are used by the Rebirth Calculator, which documents their source.
+`photo(name)` returns the `<img>` of a droid. The file name is the droid name in lowercase, with hyphens instead of spaces: B1 HEAVY is `images/droids/b1-heavy.webp` (128×128). `zoomPhoto(name)` wraps it in a button that opens the photo viewer (`<dialog>`), which downloads the larger file from `images/droids-large/` only then. In the picker a click on the photo still picks the droid. The same files are used by the Rebirth Calculator, which documents their source.
 
 ## Shared logic
 
@@ -82,4 +82,4 @@ Dark is the default: its colors live in `:root`, and `:root[data-theme="light"]`
 
 ## Adding a recipe
 
-Add one object to `RECIPES`. Both tabs, the picker and validation pick it up automatically. If it uses a new component, add that component to `COMPONENT_INFO` too. Every new droid also needs its photo in `images/droids/`.
+Add one object to `RECIPES`. Both tabs, the picker and validation pick it up automatically. If it uses a new component, add that component to `COMPONENT_INFO` too. Every new droid also needs its photo in `images/droids/` and `images/droids-large/`.
