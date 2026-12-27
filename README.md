@@ -1,4 +1,4 @@
-# Droid Tycoon Calculator v2.2.1
+# Droid Tycoon Calculator v2.3.0
 
 Droid fusion calculator for the Fortnite island Droid Tycoon.
 
@@ -18,7 +18,7 @@ Based on the source spreadsheet and the [Droidex fusion guide](https://droidex.d
 
 Names follow the [Droidex](https://droidex.dubtrackr.win/guides/droid-fusion/) (v1.40.0): `AXI-POD`, `SRV-O`. `LOW-MO` stays Astromech, as in the older public guides. `BDX` is written `BDX EXPLORER` (its full in-game name).
 
-- 3 boxes to enter components (with autocomplete).
+- 3 boxes to enter components. Each one opens a list that filters as you type and ignores case, spaces and hyphens: `balcore` finds BAL-CORE. The Variant & Scourge tab uses the same list.
 - Each component narrows the search: with `ARG` in Component 1, you get WHL-EX, ARM-CORE and every other recipe that uses ARG.
 - **Slot order does not matter** for the droid; **quantity does** (`ARG + ARG` only matches recipes with 2x ARG).
 - Combination that doesn't exist → **RANDOM** result.
