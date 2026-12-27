@@ -1,6 +1,6 @@
 # Architecture
 
-The whole app is one file: `index.html` (HTML + CSS + vanilla JS). No build, no dependencies, no framework. It runs by opening the file or through GitHub Pages.
+The whole app is one file, `index.html` (HTML + CSS + vanilla JS), plus the droid photos in `images/droids/`. No build, no dependencies, no framework. It runs by opening the file or through GitHub Pages.
 
 ## Layout
 
@@ -39,6 +39,10 @@ Both tabs use the same recipes; the Variant tab only adds the variant of each sl
 
 `addPicker(input, names, id)` gives a field its own list, following the ARIA combobox pattern: focus stays in the field, arrows move, Enter picks, Escape closes. It replaced the native `<datalist>`, which each browser draws differently and which works badly on phones. It is the same component used by the [Rebirth Calculator](https://github.com/story-games/droid-tycoon-rebirth-calculator); keep both in step.
 
+## Droid photos
+
+`photo(name)` returns the `<img>` of a droid. The file name is the droid name in lowercase, with hyphens instead of spaces: B1 HEAVY is `images/droids/b1-heavy.webp` (128×128). The same files are used by the Rebirth Calculator, which documents their source.
+
 ## Shared logic
 
 | Function | Responsibility |
@@ -49,7 +53,7 @@ Both tabs use the same recipes; the Variant tab only adds the variant of each sl
 | `recipeAccepts(recipe, selected)` | True if the recipe contains **at least** the selected components, counting duplicates. |
 | `highlightMask(recipe, selected)` | Which recipe cells to highlight. Each selected component consumes one matching cell, so `ARG` highlights only one of two `ARG` cells. |
 | `readSlots(inputs)` | Read and normalize inputs; mark unknown components as `invalid` (red border). |
-| `setResult(el, …)` | Fill the result box (label, value, note) and set its color class. |
+| `setResult(el, …)` | Fill the result box (label, value, note, photo of the droid) and set its color class. |
 | `renderRows(tbody, recipes, selected, cellLabel?)` | Render the recipe table. `cellLabel` is an optional formatter the Variant tab uses to show the cheapest Scourge layout. |
 
 ## Rendering flow
@@ -78,4 +82,4 @@ Dark is the default: its colors live in `:root`, and `:root[data-theme="light"]`
 
 ## Adding a recipe
 
-Add one object to `RECIPES`. Both tabs, the picker and validation pick it up automatically. If it uses a new component, add that component to `COMPONENT_INFO` too.
+Add one object to `RECIPES`. Both tabs, the picker and validation pick it up automatically. If it uses a new component, add that component to `COMPONENT_INFO` too. Every new droid also needs its photo in `images/droids/`.

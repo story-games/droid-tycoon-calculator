@@ -1,4 +1,4 @@
-# Droid Tycoon Calculator v2.3.0
+# Droid Tycoon Calculator v2.4.0
 
 Droid fusion calculator for the Fortnite island Droid Tycoon.
 
@@ -21,6 +21,7 @@ Names follow the [Droidex](https://droidex.dubtrackr.win/guides/droid-fusion/) (
 - 3 boxes to enter components. Each one opens a list that filters as you type and ignores case, spaces and hyphens: `balcore` finds BAL-CORE. The Variant & Scourge tab uses the same list.
 - Each component narrows the search: with `ARG` in Component 1, you get WHL-EX, ARM-CORE and every other recipe that uses ARG.
 - **Slot order does not matter** for the droid; **quantity does** (`ARG + ARG` only matches recipes with 2x ARG).
+- Every droid is shown with its photo, in the list, the recipes and the result.
 - Combination that doesn't exist → **RANDOM** result.
 - 3 components that form a recipe → shows the resulting droid.
 
@@ -48,6 +49,7 @@ Because Scourge ranks with Stellar (below Kyber):
 ## Structure
 
 - `index.html` — single page (HTML + CSS + vanilla JS), with Standard, Variant & Scourge and Credits tabs.
+- `images/droids/` — one photo per droid (128×128 WebP).
 - `docs/` — how it works and the logic behind each tab ([start here](docs/README.md)).
 
 ## Source
@@ -64,6 +66,8 @@ Made by **hckoalla** at **Story Games**.
 - [X](https://x.com/storydevgames)
 - [itch.io](https://storydevgames.itch.io/)
 - [Website](https://www.storygames.com.br/)
+
+Droid pictures come from the [Droid Tycoon Wiki](https://star-wars-droid-tycoon.fandom.com/wiki/Droidex) and show characters from the game. They belong to Epic Games, Lucasfilm and Disney, are used here only to identify each droid, and will be removed if the owners ask.
 
 Fan-made tool. Not affiliated with Epic Games, Lucasfilm or Disney. Fortnite and Star Wars are trademarks of their respective owners.
 
