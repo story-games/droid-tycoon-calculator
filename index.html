@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Droid Tycoon Fusion Calculator v2.4.0</title>
+<title>Droid Tycoon Fusion Calculator v2.4.1</title>
 <script>
   // Runs before first paint so a saved light theme does not flash dark.
   try {
@@ -226,7 +226,15 @@
 
   @media (max-width: 640px) {
     .inputs { grid-template-columns: 1fr; }
-    th:nth-child(3), td:nth-child(3) { display: none; }
+    .tab { padding: 10px 12px; font-size: .9rem; }
+    /* Each recipe becomes a block: droid and rarity on top, the 3 components side by side below. */
+    table, tbody { display: block; }
+    thead, td:nth-child(3) { display: none; }
+    tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-bottom: 1px solid var(--accent); }
+    td { padding: 8px 6px; border-bottom: none; overflow-wrap: anywhere; }
+    td:first-child { grid-column: span 2; display: flex; align-items: center; gap: 10px; padding-left: 12px; }
+    td:first-child .photo { margin: 0; }
+    td.rarity { align-self: center; }
   }
 </style>
 </head>
@@ -234,7 +242,7 @@
 <main>
   <header class="page-header">
     <div>
-      <h1>Droid Tycoon Calculator <span class="version">v2.4.0</span></h1>
+      <h1>Droid Tycoon Calculator <span class="version">v2.4.1</span></h1>
       <p class="subtitle">Enter up to 3 components to find out which droids you can fuse.</p>
     </div>
     <div class="topbar">
