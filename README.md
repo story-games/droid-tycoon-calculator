@@ -1,4 +1,4 @@
-# Droid Tycoon Calculator v2.5.1
+# Droid Tycoon Calculator v2.5.2
 
 Droid fusion calculator for the Fortnite island Droid Tycoon.
 
@@ -68,6 +68,8 @@ Made by **hckoalla** at **Story Games**.
 - [Website](https://www.storygames.com.br/)
 
 Droid pictures come from the [Droid Tycoon Wiki](https://star-wars-droid-tycoon.fandom.com/wiki/Droidex) and show characters from the game. They belong to Epic Games, Lucasfilm and Disney, are used here only to identify each droid, and will be removed if the owners ask.
+
+Visits are counted with [GoatCounter](https://www.goatcounter.com/), without cookies. To leave your own visits out, open the live page once with `#toggle-goatcounter` at the end of the address.
 
 Fan-made tool. Not affiliated with Epic Games, Lucasfilm or Disney. Fortnite and Star Wars are trademarks of their respective owners.
 
