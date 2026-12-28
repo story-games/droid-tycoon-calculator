@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Droid Tycoon Fusion Calculator v2.5.1</title>
+<title>Droid Tycoon Fusion Calculator v2.5.2</title>
 <script>
   // Runs before first paint so a saved light theme does not flash dark.
   try {
@@ -45,11 +45,11 @@
     --fail-bg: #fde2e2;
     --match-bg: #dcfce7;
     --hit-bg: #fef9c3;
-    --common: #6b7280;
-    --rare: #3b82f6;
-    --epic: #a855f7;
-    --legendary: #f59e0b;
-    --mythic: #ef4444;
+    --common: #5b6270;
+    --rare: #1d4ed8;
+    --epic: #7e22ce;
+    --legendary: #92400e;
+    --mythic: #b91c1c;
     --scourge-text: #7f1d1d;
   }
   * { box-sizing: border-box; }
@@ -215,7 +215,20 @@
   .result .value .variant { padding: 4px 18px; font-size: 1.4rem; }
   .result .value .info { display: block; margin-top: 2px; color: var(--text); font-size: 1rem; font-weight: 400; }
 
-  .rarity { font-weight: 700; }
+  /* Rarity tags, same look as the rebirth calculator: tinted and with squarer corners, so they are not taken for a variant (filled and round). */
+  .rarity {
+    display: inline-block;
+    padding: 1px 7px;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    background: var(--card);
+    background: color-mix(in srgb, currentColor 12%, var(--card));
+    font-size: .78rem;
+    font-weight: 700;
+    white-space: nowrap;
+    text-transform: none;
+    letter-spacing: normal;
+  }
   .rarity.Common { color: var(--common); }
   .rarity.Rare { color: var(--rare); }
   .rarity.Epic { color: var(--epic); }
@@ -255,7 +268,7 @@
   .social a:hover { opacity: .9; }
   .disclaimer { margin-top: 20px; color: var(--muted); font-size: .8rem; }
 
-  @media (max-width: 640px) {
+  @media (max-width: 700px) {
     .inputs { grid-template-columns: 1fr; }
     .tab { padding: 10px 12px; font-size: .9rem; }
     /* Each recipe becomes a block: droid and rarity on top, the 3 components side by side below. */
@@ -265,7 +278,7 @@
     td { padding: 8px 6px; border-bottom: none; overflow-wrap: anywhere; }
     td:first-child { grid-column: span 2; display: flex; align-items: center; gap: 10px; padding-left: 12px; }
     td:first-child .zoom { margin: 0; }
-    td.rarity { align-self: center; }
+    td:nth-child(2) { align-self: center; }
   }
 </style>
 </head>
@@ -273,7 +286,7 @@
 <main>
   <header class="page-header">
     <div>
-      <h1>Droid Tycoon Calculator <span class="version">v2.5.1</span></h1>
+      <h1>Droid Tycoon Calculator <span class="version">v2.5.2</span></h1>
       <p class="subtitle">Enter up to 3 components to find out which droids you can fuse.</p>
     </div>
     <div class="topbar">
@@ -495,6 +508,7 @@
   const zoomPhoto = name => `<button class="zoom" type="button" data-zoom="${name}" aria-label="Enlarge the photo of ${name}">${photo(name)}</button>`;
 
   const variantTag = v => `<span class="variant ${v}">${v}</span>`;
+  const rarityTag = rarity => `<span class="rarity ${rarity}">${rarity}</span>`;
   const tagRow = variants => `<div class="tags">${variants.map(variantTag).join("")}</div>`;
 
   const countOf = list => list.reduce((acc, c) => (acc[c] = (acc[c] || 0) + 1, acc), {});
@@ -544,7 +558,7 @@
         .join("");
       return `<tr>
         <td>${zoomPhoto(r.name)}<div>${r.name}${slotVariants ? tagRow(slotVariants[0]) : ""}</div></td>
-        <td class="rarity ${r.rarity}">${r.rarity}</td>
+        <td>${rarityTag(r.rarity)}</td>
         <td>${r.type}</td>
         ${cells}
       </tr>`;
@@ -562,7 +576,7 @@
 
   const infoTag = name => {
     const { rarity, type } = COMPONENT_INFO[name] || RECIPES.find(r => r.name === name);
-    return `<span class="rarity ${rarity}">${rarity}</span> · ${type}`;
+    return `${rarityTag(rarity)} ${type}`;
   };
 
   // Follows the ARIA combobox pattern: focus stays in the field, arrows move through the list.
@@ -605,7 +619,7 @@
       input.setAttribute("aria-expanded", "true");
       setActive(-1);
       // On phones, leave room for the list above the keyboard.
-      if (wasClosed && matchMedia("(max-width: 640px)").matches) box.scrollIntoView({ block: "start" });
+      if (wasClosed && matchMedia("(max-width: 700px)").matches) box.scrollIntoView({ block: "start" });
     };
     const pick = option => {
       input.value = option.dataset.name;
@@ -794,7 +808,7 @@
       const tierResult = explainVariant(tiers);
       setResult(scResult, {
         kind: tierResult.kind,
-        label: `${d.name} · ${infoTag(d.name)}`,
+        label: `${d.name} ${infoTag(d.name)}`,
         value: tierResult.value,
         note: tierResult.note,
         droid: d.name,
